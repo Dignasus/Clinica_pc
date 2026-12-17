@@ -197,7 +197,8 @@ export default function RegistroPresencial({
     return '';
   };
 
-  const avanzarPaso = () => {
+  const avanzarPaso = (e) => {
+    e.preventDefault();
     const mensaje = validarPaso(pasoActivo);
     if (mensaje) return setError(mensaje);
     setError('');
@@ -329,6 +330,12 @@ export default function RegistroPresencial({
   // Registrar nueva atención
   const registrar = (e) => {
     e.preventDefault();
+    // Registrar únicamente por confirmación explícita desde la tercera etapa.
+    if (pasoActivo !== 3) {
+      return setError('Avanza hasta Confirmar registro antes de guardar.');
+    }
+    const errorPrevio = validarPaso(1) || validarPaso(2);
+    if (errorPrevio) return setError(errorPrevio);
     setError('');
 
     const jornada = jornadasAbiertas.find(
@@ -593,7 +600,7 @@ export default function RegistroPresencial({
         en el almacenamiento local del navegador, sin cifrado ni sincronización.
       </Alert>
 
-      <Form onSubmit={registrar} className="cp-register-form">
+      <Form onSubmit={(e) => e.preventDefault()} className="cp-register-form">
         <nav className="cp-register-steps" aria-label="Pasos del registro presencial">
           {[
             [1, 'Jornada y propietario'],
@@ -862,13 +869,13 @@ export default function RegistroPresencial({
             </Button>
           )}
           {pasoActivo < 3 ? (
-            <Button type="button" size="lg" className="cp-primary-button cp-register-submit"
+            <Button key="avanzar" type="button" size="lg" className="cp-primary-button cp-register-submit"
               variant="danger" disabled={!jornadasAbiertas.length} onClick={avanzarPaso}>
               Siguiente →
             </Button>
           ) : (
-            <Button type="submit" size="lg" className="cp-primary-button cp-register-submit"
-              variant="danger" disabled={!jornadasAbiertas.length}>
+            <Button key="confirmar" type="button" size="lg" className="cp-primary-button cp-register-submit"
+              variant="danger" disabled={!jornadasAbiertas.length} onClick={registrar}>
               {equipoReutilizado
                 ? 'Registrar nueva atención del dispositivo'
                 : 'Registrar equipo y continuar a recepción'}
